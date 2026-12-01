@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block content %}
+<div class="toolbar"><h2 style="margin:0">{{ b.title }}</h2>
+<a class="btn sec sm" href="{{ url_for('book_edit', book_id=b.book_id) }}">Редагувати</a>
+<a class="btn danger sm" href="{{ url_for('book_delete', book_id=b.book_id) }}">Видалити</a>
+<a class="btn sec sm" href="{{ url_for('books') }}">← до списку</a></div>
+<div class="card"><dl>
+<dt>Автори</dt><dd>{% for a in authors %}{{ a.last_name }} {{ a.first_name }}{{ ', ' if not loop.last }}{% else %}—{% endfor %}</dd>
+<dt>ISBN</dt><dd>{{ b.isbn or '—' }}</dd><dt>Видавництво</dt><dd>{{ b.publisher_name }}, {{ b.city }}, {{ b.publication_year }}</dd>
+<dt>Категорія (УДК)</dt><dd>{{ b.category_name }} ({{ b.udc_code }})</dd><dt>Сторінок / мова</dt><dd>{{ b.page_count }} / {{ b.language }}</dd>
+<dt>Рекомендовані класи</dt><dd>{{ b.recommended_grade or '—' }}</dd><dt>Анотація</dt><dd>{{ b.annotation or '—' }}</dd></dl></div>
+<div class="toolbar"><h3 style="margin:0">Примірники</h3><a class="btn sm" href="{{ url_for('copy_new', book_id=b.book_id) }}">+ Додати примірник</a></div>
+<table><tr><th>Інв. №</th><th>Надійшов</th><th>Джерело</th><th class="num">Ціна, грн</th><th>Стан</th><th>Полиця</th><th>Статус</th><th></th></tr>
+{% for c in copies %}<tr><td>{{ c.inventory_number }}</td><td>{{ c.acquisition_date }}</td><td>{{ c.acquisition_source }}</td><td class="num">{{ '%.2f'|format(c.price) }}</td><td>{{ c.condition }}</td><td>{{ c.shelf_code }}</td>
+<td>{% if c.status=='в наявності' %}<span class="badge b-ok">в наявності</span>{% elif c.status=='видано' %}<span class="badge b-warn">видано: {{ c.holder }}</span>{% else %}<span class="badge b-err">списано {{ c.write_off_date }} ({{ c.write_off_reason }})</span>{% endif %}</td>
+<td class="actions">{% if c.status=='в наявності' %}<a class="btn sm" href="{{ url_for('loan_new', copy_id=c.copy_id) }}">Видати</a> {% endif %}
+<a class="btn sm sec" href="{{ url_for('copy_edit', copy_id=c.copy_id) }}">Ред.</a>
+{% if c.status!='списано' %}<a class="btn sm sec" href="{{ url_for('copy_writeoff', copy_id=c.copy_id) }}">Списати</a>{% endif %}
+<a class="btn sm danger" href="{{ url_for('copy_delete', copy_id=c.copy_id) }}">Видалити</a></td></tr>
+{% else %}<tr><td colspan="8">Примірників ще немає</td></tr>{% endfor %}</table>{% endblock %}

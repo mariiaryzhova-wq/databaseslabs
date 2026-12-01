@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% block content %}
+<h2>Книги</h2>
+<div class="toolbar"><a class="btn" href="{{ url_for('book_new') }}">+ Нова книга</a></div>
+<form class="card filters" method="get">
+  <div><label>Пошук (назва, автор, ISBN — повністю або частково)</label><input name="q" value="{{ request.args.get('q','') }}"></div>
+  <div><label>Видавництво</label><select name="publisher"><option value="">— усі —</option>
+    {% for p in publishers %}<option value="{{ p.publisher_id }}" {{ 'selected' if request.args.get('publisher')==p.publisher_id|string }}>{{ p.publisher_name }}</option>{% endfor %}</select></div>
+  <div><label>Мова</label><select name="language"><option value="">— усі —</option>
+    {% for l in languages %}<option {{ 'selected' if request.args.get('language')==l.language }}>{{ l.language }}</option>{% endfor %}</select></div>
+  <div><label>Рік видання від</label><input type="number" name="year_from" value="{{ request.args.get('year_from','') }}"></div>
+  <div><label>Рік видання до</label><input type="number" name="year_to" value="{{ request.args.get('year_to','') }}"></div>
+  <div><label><input type="checkbox" name="available" value="1" {{ 'checked' if request.args.get('available') }} style="width:auto"> лише з вільними примірниками</label></div>
+  <div style="grid-column:1/-1"><label>Категорії</label><div class="checks">
+    {% for c in categories %}<label><input type="checkbox" name="category" value="{{ c.category_id }}" {{ 'checked' if c.category_id|string in sel_cats }}> {{ c.category_name }}</label>{% endfor %}</div></div>
+  <div><button class="btn" type="submit">Знайти / накласти фільтр</button> <a class="btn sec" href="{{ url_for('books') }}">Зняти фільтр</a></div>
+</form>
+<p class="hint">Знайдено: {{ rows|length }}</p>
+<div class="tablewrap"><table>
+<tr><th><a href="{{ sort_url('title') }}">Назва{{ arrow('title') }}</a></th><th><a href="{{ sort_url('authors') }}">Автори{{ arrow('authors') }}</a></th>
+<th><a href="{{ sort_url('year') }}">Рік{{ arrow('year') }}</a></th><th><a href="{{ sort_url('category') }}">Категорія{{ arrow('category') }}</a></th><th>Видавництво</th>
+<th class="num"><a href="{{ sort_url('avail') }}">Вільно / всього{{ arrow('avail') }}</a></th><th></th></tr>
+{% for r in rows %}<tr><td><a href="{{ url_for('book_detail', book_id=r.book_id) }}">{{ r.title }}</a></td><td>{{ r.authors or '—' }}</td><td>{{ r.publication_year }}</td>
+<td>{{ r.category_name }}</td><td>{{ r.publisher_name }}</td>
+<td class="num"><span class="badge {{ 'b-ok' if r.avail else 'b-err' }}">{{ r.avail }} / {{ r.total }}</span></td>
+<td class="actions"><a class="btn sm sec" href="{{ url_for('book_edit', book_id=r.book_id) }}">Ред.</a> <a class="btn sm danger" href="{{ url_for('book_delete', book_id=r.book_id) }}">Видалити</a></td></tr>
+{% else %}<tr><td colspan="7">Нічого не знайдено</td></tr>{% endfor %}</table></div>{% endblock %}
