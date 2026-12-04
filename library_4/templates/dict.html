@@ -1,5 +1,0 @@
-{% extends 'base.html' %}{% block content %}
-<h2>{{ c.title }}</h2><div class="toolbar"><a class="btn" href="{{ url_for('dict_edit', name=name) }}">+ Додати</a></div>
-<div class="tablewrap"><table><tr><th>№</th>{% for k,t in c.cols %}<th>{{ t }}</th>{% endfor %}<th></th></tr>
-{% for r in rows %}<tr><td>{{ r[c.pk] }}</td>{% for k,t in c.cols %}<td>{{ r[k] if r[k] is not none else '' }}</td>{% endfor %}
-<td class="actions"><a class="btn sm sec" href="{{ url_for('dict_edit', name=name, row_id=r[c.pk]) }}">Ред.</a> <a class="btn sm danger" href="{{ url_for('dict_delete', name=name, row_id=r[c.pk]) }}">Видалити</a></td></tr>{% endfor %}</table></div>{% endblock %}

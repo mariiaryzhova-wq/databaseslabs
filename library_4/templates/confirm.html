@@ -1,4 +1,0 @@
-{% extends 'base.html' %}{% block content %}
-<h2>Підтвердження видалення</h2>
-<div class="card"><p>Ви дійсно хочете видалити {{ what }}?</p>{% if details %}<p class="hint">{{ details }}</p>{% endif %}
-<form method="post"><button class="btn danger" type="submit">Так, видалити</button> <a class="btn sec" href="{{ back }}">Ні, скасувати</a></form></div>{% endblock %}
