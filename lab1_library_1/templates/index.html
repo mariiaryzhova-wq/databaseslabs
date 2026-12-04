@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шкільна бібліотека — ЛР №1</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="window">
+  <header class="appbar">
+    <span class="appbar-title">ІС «Шкільна бібліотека» — MainForm</span>
+  </header>
+
+  <nav class="menubar" id="menubar">
+    <div class="menu">
+      <button class="menu-btn" type="button">Файл</button>
+      <div class="menu-list">
+        <button type="button" data-cmd="save">Зберегти все <kbd>Ctrl+S</kbd></button>
+        <button type="button" data-cmd="reject">Скасувати незбережені зміни</button>
+        <hr>
+        <button type="button" data-cmd="exit">Вихід</button>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="menu-btn" type="button">База даних</button>
+      <div class="menu-list">
+        <button type="button" data-view="category">Категорії</button>
+        <button type="button" data-view="book">Книги</button>
+        <button type="button" data-view="book_copy">Примірники</button>
+        <hr>
+        <button type="button" data-view="all">Усі таблиці</button>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="menu-btn" type="button">Вигляд</button>
+      <div class="menu-list">
+        <button type="button" data-view="master">Книга – примірники</button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="view" class="view"></main>
+
+  <footer class="statusbar">
+    <span id="status-msg">Завантаження…</span>
+    <span id="status-count"></span>
+  </footer>
+</div>
+
+<script type="application/json" id="meta-data">{{ meta|tojson }}</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

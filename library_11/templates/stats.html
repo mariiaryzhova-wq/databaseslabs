@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block content %}
+<h2>Статистика</h2>
+<form class="card filters" method="get"><div><label>Період з</label><input type="date" name="date_from" value="{{ df }}"></div>
+<div><label>по</label><input type="date" name="date_to" value="{{ dt }}"></div><div><button class="btn">Застосувати</button></div></form>
+{% for title, note, rows in blocks %}
+<h3>{{ loop.index }}. {{ title }}</h3><p class="hint">{{ note }}</p>
+<div class="tablewrap"><table>{% if rows %}<tr>{% for k in rows[0].keys() %}<th>{{ k.replace('_',' ') }}</th>{% endfor %}</tr>
+{% for r in rows %}<tr>{% for k in r.keys() %}<td {{ 'class=num' if r[k] is number }}>{{ r[k] if r[k] is not none else '' }}</td>{% endfor %}</tr>{% endfor %}
+{% else %}<tr><td>Даних немає</td></tr>{% endif %}</table></div>{% endfor %}{% endblock %}

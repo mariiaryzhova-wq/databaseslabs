@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}
+<h2>Звіти</h2>
+<div class="card"><h3 style="margin-top:0">Список боржників</h3><p>Усі відкриті видачі, термін повернення яких минув, із розрахунковим штрафом.</p>
+<a class="btn" href="{{ url_for('report_debtors') }}">Сформувати PDF</a></div>
+<div class="card"><h3 style="margin-top:0">Читацький формуляр</h3><p>Повна історія видач обраного читача.</p>
+<form method="get" onsubmit="location.href='/reports/reader/'+this.rid.value+'.pdf';return false" style="display:flex;gap:10px;max-width:520px">
+<select name="rid">{% for r in readers %}<option value="{{ r.reader_id }}">{{ r.last_name }} {{ r.first_name }} ({{ r.card_number }})</option>{% endfor %}</select>
+<button class="btn" style="white-space:nowrap">Сформувати PDF</button></form></div>{% endblock %}

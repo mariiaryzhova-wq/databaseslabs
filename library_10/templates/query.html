@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block title %}Редактор запитів{% endblock %}{% block content %}
+<h2>Редактор SQL-запитів</h2>
+<form method="post" class="card" id="qform">
+  <label for="sql">Текст запиту (лише SELECT)</label>
+  <textarea id="sql" name="sql" rows="6" spellcheck="false" style="font-family:Consolas,monospace;min-height:130px">{{ sql }}</textarea>
+  <p style="margin-top:12px">
+    <button class="btn" type="submit" name="action" value="run">Do SQL</button>
+    <button class="btn sec" type="submit" name="action" value="clear">Clear</button>
+    <a class="btn sec" href="{{ url_for('index') }}">Exit</a>
+  </p>
+  <div class="hint">Запити виконуються у режимі «лише читання». Показується не більше {{ limit }} рядків.</div>
+</form>
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+{% if rows is not none %}
+  <p class="hint">Рядків: {{ rows|length }}{% if truncated %} (результат обрізано до {{ limit }}){% endif %}</p>
+  <div class="tablewrap"><table>
+  <tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}</tr>
+  {% for r in rows %}<tr>{% for v in r %}<td {{ 'class=num' if v is number }}>{{ v if v is not none else '' }}</td>{% endfor %}</tr>
+  {% else %}<tr><td colspan="{{ cols|length or 1 }}">Запит не повернув жодного рядка</td></tr>{% endfor %}
+  </table></div>
+{% endif %}{% endblock %}

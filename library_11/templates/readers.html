@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% block content %}
+<h2>Читачі</h2><div class="toolbar"><a class="btn" href="{{ url_for('reader_new') }}">+ Новий читач</a></div>
+<form class="card psf" method="get" id="psf-form">
+  {% if request.args.get('sort') %}<input type="hidden" name="sort" value="{{ request.args.get('sort') }}"><input type="hidden" name="dir" value="{{ request.args.get('dir','asc') }}">{% endif %}
+  <fieldset class="search-box">
+    <legend>Пошук</legend>
+    <label for="q">Прізвище, ім’я або № читацького квитка (повністю чи частково)</label>
+    <div class="row"><input id="q" name="q" value="{{ query }}" placeholder="наприклад: бонд або ЧБ-00" autocomplete="off">
+      <button class="btn" type="submit">Знайти</button></div>
+    <p class="hint">Знайдені рядки виділяються кольором, решта записів залишається в таблиці.</p>
+  </fieldset>
+  <fieldset class="filter-box">
+    <legend>Фільтр</legend>
+    <div class="fgroup"><label>Категорія читача</label><div class="checks">
+      {% for t in ['учень','вчитель','працівник'] %}<label><input type="checkbox" name="type" value="{{ t }}" {{ 'checked' if t in sel_types }}> {{ t }}</label>{% endfor %}</div></div>
+    <div class="fgroup"><label>Клас (можна обрати кілька)</label><div class="checks">
+      {% for c in classes %}<label><input type="checkbox" name="class_name" value="{{ c.class_name }}" {{ 'checked' if c.class_name in sel_classes }}> {{ c.class_name }}</label>{% endfor %}</div></div>
+    <div class="fgroup range"><label>Вік, років</label>
+      <div class="row"><span>від</span><input type="number" min="0" name="age_from" value="{{ request.args.get('age_from','') }}">
+      <span>до</span><input type="number" min="0" name="age_to" value="{{ request.args.get('age_to','') }}"></div></div>
+    <div class="row"><button class="btn" type="submit">Накласти фільтр</button> <a class="btn sec" href="{{ url_for('readers') }}">Зняти фільтр</a></div>
+  </fieldset>
+</form>
+<p class="hint">Показано записів: <b>{{ rows|length }}</b> з {{ total_all }}.
+{% if query %}{% if hits %} Збігів за пошуком «{{ query }}»: <b>{{ hits }}</b> (виділено кольором).{% else %} За запитом «{{ query }}» збігів серед показаних записів немає.{% endif %}{% endif %}</p>
+<div class="tablewrap"><table><tr><th><a href="{{ sort_url('card') }}">№ квитка{{ arrow('card') }}</a></th><th><a href="{{ sort_url('name') }}">Читач{{ arrow('name') }}</a></th>
+<th><a href="{{ sort_url('class') }}">Клас / категорія{{ arrow('class') }}</a></th><th class="num"><a href="{{ sort_url('age') }}">Вік{{ arrow('age') }}</a></th><th>Телефон</th><th>Статус</th>
+<th class="num"><a href="{{ sort_url('active') }}">На руках{{ arrow('active') }}</a></th><th></th></tr>
+{% for r in rows %}<tr class="{{ 'hit' if r.hit }}"><td>{{ highlight(r.card_number, query) }}</td><td><a href="{{ url_for('reader_detail', reader_id=r.reader_id) }}">{{ highlight(r.last_name ~ ' ' ~ r.first_name ~ (' ' ~ r.middle_name if r.middle_name else ''), query) }}</a></td>
+<td>{{ r.class_name or r.reader_type }}</td><td class="num">{{ r.age }}</td><td>{{ r.phone or '' }}</td>
+<td><span class="badge {{ 'b-ok' if r.reader_status=='активний' else 'b-err' }}">{{ r.reader_status }}</span></td>
+<td class="num">{{ r.active }}{% if r.overdue %} <span class="badge b-err">прострочено {{ r.overdue }}</span>{% endif %}</td>
+<td class="actions"><a class="btn sm sec" href="{{ url_for('reader_edit', reader_id=r.reader_id) }}">Ред.</a> <a class="btn sm danger" href="{{ url_for('reader_delete', reader_id=r.reader_id) }}">Видалити</a></td></tr>
+{% else %}<tr><td colspan="8">Нічого не знайдено</td></tr>{% endfor %}</table></div>
+<script>var h=document.querySelector('tr.hit');if(h){h.scrollIntoView({block:'nearest'});}</script>{% endblock %}

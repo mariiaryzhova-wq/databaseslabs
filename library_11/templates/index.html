@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block content %}
+<h2>Облік бібліотечного фонду та контроль видачі</h2>
+<div class="kpis">
+  <div class="kpi"><b>{{ s.titles }}</b><span>назв у каталозі</span></div>
+  <div class="kpi"><b>{{ s.stock }}</b><span>примірників у фонді</span></div>
+  <div class="kpi"><b>{{ s.issued }}</b><span>примірників на руках</span></div>
+  <div class="kpi red"><b>{{ s.overdue }}</b><span>прострочених видач</span></div>
+  <div class="kpi"><b>{{ s.readers }}</b><span>активних читачів</span></div>
+  <div class="kpi"><b>{{ s.written }}</b><span>списано</span></div>
+</div>
+<div class="toolbar">
+  <a class="btn" href="{{ url_for('loan_new') }}">Видати книгу</a>
+  <a class="btn sec" href="{{ url_for('loans', status='overdue') }}">Показати боржників</a>
+  <a class="btn sec" href="{{ url_for('book_new') }}">Додати книгу</a>
+  <a class="btn sec" href="{{ url_for('reader_new') }}">Записати читача</a>
+</div>
+<h3>Останні видачі</h3>
+<table><tr><th>Дата</th><th>Читач</th><th>Книга</th><th>Інв. №</th><th>Статус</th></tr>
+{% for r in recent %}<tr><td>{{ r.issue_date }}</td><td>{{ r.reader }}</td><td>{{ r.title }}</td><td>{{ r.inventory_number }}</td>
+<td>{% if r.return_date %}<span class="badge b-ok">повернуто {{ r.return_date }}</span>{% elif r.due_date < today %}<span class="badge b-err">прострочено</span>{% else %}<span class="badge b-warn">на руках до {{ r.due_date }}</span>{% endif %}</td></tr>{% endfor %}
+</table>{% endblock %}

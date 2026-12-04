@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Шкільна бібліотека{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<nav>
+  <h1>📚 Шкільна бібліотека</h1>
+  <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint=='index' }}">Головна</a>
+  <div class="sep">Фонд</div>
+  <a href="{{ url_for('books') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith(('book','copy')) }}">Книги та примірники</a>
+  <div class="sep">Читачі та видача</div>
+  <a href="{{ url_for('loan_new') }}" class="{{ 'active' if request.endpoint=='loan_new' }}">Видати книгу</a>
+  <a href="{{ url_for('loans') }}" class="{{ 'active' if request.endpoint in ('loans','loan_edit') }}">Журнал видач</a>
+  <a href="{{ url_for('readers') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('reader') }}">Читачі</a>
+  <div class="sep">Довідники</div>
+  {% for k,t in [('author','Автори'),('publisher','Видавництва'),('category','Категорії'),('librarian','Бібліотекарі')] %}
+  <a href="{{ url_for('dict_list', name=k) }}" class="{{ 'active' if request.view_args and request.view_args.get('name')==k }}">{{ t }}</a>
+  {% endfor %}
+  <div class="sep">Аналітика</div>
+  <a href="{{ url_for('stats') }}" class="{{ 'active' if request.endpoint=='stats' }}">Статистика</a>
+  <a href="{{ url_for('reports') }}" class="{{ 'active' if request.endpoint=='reports' }}">Звіти (PDF)</a>
+  <a href="{{ url_for('query_editor') }}" class="{{ 'active' if request.endpoint=='query_editor' }}">Редактор запитів</a>
+</nav>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for c,m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
+  {% block content %}{% endblock %}
+</main></body></html>
